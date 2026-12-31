@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-const Version = "1.0.0"
+const Version = "1.1.0"
 const defaultConfigPath = "config.yaml"
 const defaultPort = 8080
 

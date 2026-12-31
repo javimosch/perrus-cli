@@ -223,11 +223,8 @@ func (tn *TelegramNotifier) formatSingleAlert(res *Result) string {
 	}
 
 	var errors string
-	if len(res.Errors) > 0 {
-		errors = "\nErrors:\n"
-		for _, e := range res.Errors {
-			errors += fmt.Sprintf("  • %s\n", e)
-		}
+	if reason := failureReason(res); reason != "" {
+		errors = "\nReason: " + reason
 	}
 
 	return fmt.Sprintf("🚨 *Alert: %s is DOWN*\n\n"+
@@ -236,7 +233,7 @@ func (tn *TelegramNotifier) formatSingleAlert(res *Result) string {
 		"Response Time: %dms\n"+
 		"Time: %s%s",
 		res.EndpointName,
-		res.URL,
+		urlQuery.ReplaceAllString(res.URL, ""),
 		statusInfo,
 		res.Duration,
 		res.Timestamp.Format(time.RFC3339),
@@ -252,6 +249,9 @@ func (tn *TelegramNotifier) formatGroupedAlert() string {
 			statusInfo = fmt.Sprintf(" (Status: %d)", res.StatusCode)
 		}
 		message += fmt.Sprintf("• %s%s — %dms\n", res.EndpointName, statusInfo, res.Duration)
+		if reason := failureReason(res); reason != "" {
+			message += fmt.Sprintf("   ↳ %s\n", reason)
+		}
 	}
 
 	message += fmt.Sprintf("\nTime: %s", time.Now().Format(time.RFC3339))
